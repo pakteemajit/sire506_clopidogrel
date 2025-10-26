@@ -1,0 +1,114 @@
+# SIRE506 Problem Set
+# Name: Pakteema Jitviboon ID: 6838356 
+------
+## About the data
+The dataset “platelet.csv” contains data from 211 individuals tested for platelet aggregation, and genotyped three genetic markers. 
+Work on the data in the enclosed folder PlateletHW.csv
+
+The variables contained in this dataset are:
+-	IID: Unique individual identification number
+-	rs4244285: CYP2C19*2 genotype coded as 0, 1, and 2 based on the number of mutation
+-	rs4244285: CYP2C19*3 genotype coded as 0 and 1 based on the number of mutation (there was no one with homozygous CYP2C19*3 mutation).
+-	rs662: PON1 genotype at the position 192Q>R, coded as 0, 1, and 2 based on the number of mutation (0 means QQ, 1 means QR, and 2 means RR genotype).
+-	ADP: the level of ADP induced platelet aggregation. The more platelet aggregation that can occur means that the patients did not response to the precribed anti-platelet drugs i.e. Clopidogrel in this study.
+-	Resistance: a binary variable, 1 representing the clopidogrel non-responders, and 0 representing clopidogrel responders.
+
+## Questions
+### 1. Import the data
+
+From plateletHW.csv, use e.g. readr::read_table() to import the data into a data frame called “clopidogrel”
+
+```{r}
+library(readr)
+clopidogrel <- readr::read_delim("PlateletHW.tsv", 
+    delim = "\t", escape_double = FALSE, 
+    trim_ws = TRUE)
+View(clopidogrel)
+```
+- Notice that I use `readr::read_delim` to clearly explain what library `read_delim` is loaded from. This makes the code easier to read and review in the future. 
+
+ 
+### 2.	Check for outliers and distribution.
+- How can you visualize the distribution of `ADP`?
+
+- Try histogram
+```{r}
+library(readr)
+ADP_table <- readr::read_delim("PlateletHW.tsv",col_select = "ADP",trim_ws=TRUE)
+# $ operator to access the column by name
+ADP_value <- ADP_table$ADP
+ADP_value
+hist(ADP_value, breaks = 50,main = "The distribution of ADP")
+```
+
+- Try ploting as box-plot 
+
+```{r}
+library(ggplot2)
+ggplot(ADP_table, aes(y = ADP))+
+  geom_boxplot(outliers = TRUE) # calculates outliers and displays them as points
+```
+
+- What type of variable is `ADP`? Is it a continuous variable or a categorical variable?
+Ans: The type of variable "ADP" is double (double-precision floating-point number) and it is a continuous variable.
+
+```{r}
+typeof(ADP_value)
+```
+
+- Try `summary`
+```{r}
+summary(clopidogrel)
+# can you specifically summarize "ADP" alone?
+# summary(clopidogrel$ADP)
+```
+- Are there any outliers or impossible values? What does a negative value of `ADP` mean?
+Ans: There are no any outliers. A negative value of "ADP" mean there are no or extremely less occurred platelet aggregation implying the patients did effective response to the drug.
+
+- What does the mean of a binary variable `Resistance` tell us? 
+Ans: It tells the percentage of non-responders in the study.
+
+- How would you describe the central tendency of this variable? i.e. will you use the mean and standard deviation or proportion of ADP induced platelet aggregation as a summary statistics to represent platelet aggregation level of these patients? 
+Ans: Median is utilized due to the distribution was not normal, therefore median is suitable to prevent extreme values.  
+
+You can also try the command
+
+```{r}
+mean_ADP <- mean(ADP_value)
+mean_ADP
+sd_ADP <- sd(ADP_value)
+sd_ADP
+med_ADP <- median(ADP_value)
+med_ADP
+```
+
+Write a sentence or two to describe the distribution of platelet aggregation in this dataset. 
+Ans: The drug tends to be lowering platelet aggregation as a result of low median (2nd Quartile) which was 27.20. However, the dataset was a wide range indicating highly inconsistent of patient response. 
+
+### 3.	Comparison
+- What is the differences between mean platelet aggregation level between the two groups of individuals with CYPC19*3 mutation? Do individuals with CYP2C19*3 mutation (CYP3 coded as 1) have higher level of platelet aggregation than individuals without CYP2C19*3 mutation (CYP3 coded as 0)? Is the difference statistically significant (what is the p-value for association)?
+Ans: On the average, the platelet aggregation in individuals with CYP2C19*3 mutation had a higher ADP level, that was 26, than individuals without CYP2C19*3 mutation. The association between genotype groups was statistically significant (p = 0.002) where 95%CI from 9.5 to 43.
+
+
+```{r}
+# (glm(ADP ~ rs4986893 , data = clopidogrel)) # generalized linear model using binary or continuous varibles
+gtsummary::tbl_regression(glm(ADP ~ rs4986893 , data = clopidogrel))
+```
+#### Age and Sex adjusted?
+- Is age or sex a confounding factor?
+Ans: No, they do not due to both p-value were higher than significant level(0.05).
+- How can we control the effect of age and sex in the model?
+Ans:  A multivariate model is used to analyze the relationship between a dependent (ADP level) and independent variables (genotype) while also controlling age and sex, as covariates, by showing its effect assuming they were held constant.
+- 
+```{r}
+cor(clopidogrel$ADP,clopidogrel$AGE,method = "pearson")
+gtsummary::tbl_regression(glm(ADP ~ AGE , data = clopidogrel))
+cor(clopidogrel$ADP,clopidogrel$SEX,method = "pearson")
+gtsummary::tbl_regression(glm(ADP ~ SEX , data = clopidogrel))
+```
+
+Example write-up
+
+The mean platelet aggregation in individuals with CYP2C19*3 mutation was ___________, compared to _____________in individuals without CYP2C19*3 mutation.  The group with CYP2C19*3 mutation on average had [the estimates from linear regression] [higher/lower] platelet aggregation level that the individuals without CYP2C19*3 mutation. The difference in platelet aggregation between genotype groups [was/was not] statistically different (p = _______).
+
+ 
