@@ -63,7 +63,7 @@ summary(clopidogrel)
 # summary(clopidogrel$ADP)
 ```
 - Are there any outliers or impossible values? What does a negative value of `ADP` mean?
-Ans: There are no any outliers. A negative value of "ADP" mean there are no or extremely less occurred platelet aggregation implying the patients did effective response to the drug.
+Ans: Yes, there are which were negative values. A negative value of "ADP" mean there are occurred platelet aggregation before adding ADP.
 
 - What does the mean of a binary variable `Resistance` tell us? 
 Ans: It tells the percentage of non-responders in the study.
